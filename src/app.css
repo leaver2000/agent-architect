@@ -1,0 +1,158 @@
+/* ─── Design tokens ─────────────────────────────────────────────── */
+:root {
+  --bg:            #0d1117;
+  --surface:       #161b22;
+  --surface-2:     #21262d;
+  --surface-glass: rgba(22, 27, 34, 0.8);
+  --border:        #30363d;
+  --text:          #c9d1d9;
+  --text-strong:   #f0f6fc;
+  --text-muted:    #8b949e;
+
+  /* Node accents */
+  --node-agent:    #3b82f6;
+  --node-tool:     #22c55e;
+  --node-decision: #f59e0b;
+  --node-io:       #a855f7;
+
+  /* Glow */
+  --glow-blue:  0 0 14px rgba(59, 130, 246, 0.45);
+  --glow-green: 0 0 14px rgba(34, 197, 94,  0.45);
+}
+
+/* ─── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#app { height: 100%; }
+
+/* ─── SvelteFlow overrides ──────────────────────────────────────── */
+.svelte-flow { background: var(--bg) !important; }
+
+.svelte-flow__background { --dot-color: #1e2533 !important; }
+
+/* Animated dashed edges */
+.svelte-flow__edge-path {
+  stroke: rgba(59, 130, 246, 0.5) !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 6 3;
+  animation: edge-flow 2.4s linear infinite;
+}
+.svelte-flow__edge:not(.selected):not(:hover) .svelte-flow__edge-path {
+  animation-play-state: paused;
+  stroke-dasharray: none;
+  stroke: rgba(59, 130, 246, 0.3) !important;
+}
+.svelte-flow__edge.selected .svelte-flow__edge-path,
+.svelte-flow__edge:hover    .svelte-flow__edge-path {
+  stroke: #60a5fa !important;
+  filter: drop-shadow(0 0 5px rgba(96, 165, 250, 0.7));
+}
+@keyframes edge-flow {
+  to { stroke-dashoffset: -18; }
+}
+
+/* Handles */
+.svelte-flow__handle {
+  background: #3b82f6 !important;
+  border: 2px solid #1e40af !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  transition: transform 0.15s, background 0.15s;
+}
+.svelte-flow__handle:hover {
+  background: #60a5fa !important;
+  transform: scale(1.4);
+}
+
+/* Controls & MiniMap */
+.svelte-flow__controls {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+.svelte-flow__controls-button {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  fill: var(--text) !important;
+}
+.svelte-flow__controls-button:hover { background: #2d333b !important; }
+.svelte-flow__minimap {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+/* Node selection ring */
+.svelte-flow__node.selected > * {
+  box-shadow: 0 0 0 2px #60a5fa !important;
+}
+
+/* ─── Shared component styles ───────────────────────────────────── */
+.panel-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+button:hover { background: #2d333b; border-color: #444c56; }
+button.primary {
+  background: #1d4ed8;
+  border-color: #2563eb;
+  color: #fff;
+}
+button.primary:hover { background: #2563eb; }
+
+input, select, textarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
+textarea { resize: vertical; min-height: 72px; font-family: inherit; }
+
+label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.field { margin-bottom: 12px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
