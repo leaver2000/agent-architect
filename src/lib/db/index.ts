@@ -6,6 +6,7 @@ export interface WorkflowRecord {
   id: string;
   name: string;
   description: string;
+  model: string;
   nodes: unknown[];
   edges: unknown[];
   createdAt: number;

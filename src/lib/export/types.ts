@@ -3,6 +3,7 @@ import type { Node, Edge } from '@xyflow/svelte';
 // ─── Agent node config ───────────────────────────────────────────
 export type AgentConfig = {
   role: string;
+  soul: string;
   instructions: string;
   model: string;
   tools: string[];
@@ -109,7 +110,8 @@ export function defaultConfig(type: NodeData['type']): NodeData {
         type: 'agent',
         config: {
           role: 'New Agent',
-          instructions: 'You are a helpful assistant.',
+          soul: '',
+          instructions: '',
           model: 'claude-opus-4-6',
           tools: [],
           temperature: 0.7,
@@ -175,6 +177,7 @@ export function resolveEffectiveConfig(
 ): AgentConfig {
   const base: AgentConfig = {
     role: '',
+    soul: '',
     instructions: '',
     model: 'claude-opus-4-6',
     tools: [],

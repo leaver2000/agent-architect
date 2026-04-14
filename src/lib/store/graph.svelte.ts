@@ -15,6 +15,7 @@ class GraphMeta {
   currentWorkflowId   = $state<string | null>(null);
   workflowName        = $state('Untitled Workflow');
   workflowDescription = $state('');
+  workflowModel       = $state('claude-sonnet-4-6');
   selectedId          = $state<string | null>(null);
   isDirty             = $state(false);
   autoSaveStatus      = $state<'saved' | 'saving' | 'dirty'>('saved');
@@ -39,6 +40,7 @@ function scheduleAutoSave() {
     await saveWorkflow(graph.currentWorkflowId, get(nodesStore), get(edgesStore), {
       name: graph.workflowName,
       description: graph.workflowDescription,
+      model: graph.workflowModel,
     });
     graph.autoSaveStatus = 'saved';
     graph.isDirty = false;
@@ -75,12 +77,13 @@ async function refreshUndoState() {
 }
 
 // ─── Workflow lifecycle ──────────────────────────────────────────
-export async function initWorkflow(id: string, name: string, description: string, nodes: AgentNode[], edges: AgentEdge[]) {
+export async function initWorkflow(id: string, name: string, description: string, nodes: AgentNode[], edges: AgentEdge[], model = 'claude-sonnet-4-6') {
   nodesStore.set(nodes);
   edgesStore.set(edges);
   graph.currentWorkflowId   = id;
   graph.workflowName        = name;
   graph.workflowDescription = description;
+  graph.workflowModel       = model;
   graph.isDirty             = false;
   graph.autoSaveStatus      = 'saved';
   await refreshUndoState();
@@ -101,6 +104,7 @@ export async function loadWorkflow(id: string): Promise<void> {
     record.description,
     record.nodes as AgentNode[],
     record.edges as AgentEdge[],
+    record.model ?? 'claude-sonnet-4-6',
   );
 }
 
@@ -278,7 +282,7 @@ export async function importFromJson(raw: string): Promise<void> {
       abstractTypes?: AbstractAgentDef[];
       nodes?: { id: string; type: string; position: { x: number; y: number }; config: Record<string, unknown>; extendsId?: string | null }[];
       edges?: { id: string; source: string; target: string; condition: string | null; label: string }[];
-      metadata?: { name?: string; description?: string };
+      metadata?: { name?: string; description?: string; model?: string };
     };
     if (data.abstractTypes?.length) await setAbstractTypes(data.abstractTypes);
     const nodes = (data.nodes ?? []).map((n) => ({
@@ -291,9 +295,10 @@ export async function importFromJson(raw: string): Promise<void> {
     })) as AgentEdge[];
     const name = data.metadata?.name ?? 'Imported Workflow';
     const description = data.metadata?.description ?? '';
+    const model = data.metadata?.model ?? 'claude-sonnet-4-6';
     // Save as a new workflow in DB
-    const record = await createWorkflow(name, description, nodes, edges);
-    await initWorkflow(record.id, name, description, nodes, edges);
+    const record = await createWorkflow(name, description, nodes, edges, model);
+    await initWorkflow(record.id, name, description, nodes, edges, model);
     await pushUndo(true);
   } catch {
     console.error('Failed to import workflow JSON');

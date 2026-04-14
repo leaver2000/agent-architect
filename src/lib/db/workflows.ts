@@ -18,11 +18,13 @@ export async function createWorkflow(
   description = '',
   nodes: AgentNode[] = [],
   edges: AgentEdge[] = [],
+  model = 'claude-sonnet-4-6',
 ): Promise<WorkflowRecord> {
   const record: WorkflowRecord = {
     id: newId(),
     name,
     description,
+    model,
     nodes: nodes as unknown[],
     edges: edges as unknown[],
     createdAt: now(),
@@ -38,14 +40,15 @@ export async function saveWorkflow(
   id: string,
   nodes: AgentNode[],
   edges: AgentEdge[],
-  meta?: { name?: string; description?: string },
+  meta?: { name?: string; description?: string; model?: string },
 ): Promise<void> {
   await db.workflows.update(id, {
     nodes: nodes as unknown[],
     edges: edges as unknown[],
     updatedAt: now(),
-    ...(meta?.name !== undefined        ? { name: meta.name }               : {}),
+    ...(meta?.name        !== undefined ? { name:        meta.name        } : {}),
     ...(meta?.description !== undefined ? { description: meta.description } : {}),
+    ...(meta?.model       !== undefined ? { model:       meta.model       } : {}),
   });
 }
 

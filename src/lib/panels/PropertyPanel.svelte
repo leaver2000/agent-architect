@@ -126,7 +126,7 @@
         <div class="divider"></div>
 
         <div class="field">
-          <label for="role">Role / Name</label>
+          <label for="role">Name</label>
           <input id="role" type="text" value={cfg.role}
             oninput={(e) => updateNodeConfig(node!.id, { role: e.currentTarget.value })} />
         </div>
@@ -138,8 +138,18 @@
           </select>
         </div>
         <div class="field">
+          <label for="soul" class="soul-label">
+            Soul
+            <span class="soul-hint">Who is this agent? Its identity, personality, and purpose.</span>
+          </label>
+          <textarea id="soul" class="soul-textarea" value={cfg.soul}
+            placeholder="e.g. You are an expert research analyst with 20 years of experience…"
+            oninput={(e) => updateNodeConfig(node!.id, { soul: e.currentTarget.value })}></textarea>
+        </div>
+        <div class="field">
           <label for="instructions">System Prompt</label>
           <textarea id="instructions" value={cfg.instructions}
+            placeholder="Technical instructions, output format, constraints…"
             oninput={(e) => updateNodeConfig(node!.id, { instructions: e.currentTarget.value })}></textarea>
         </div>
         <div class="field">
@@ -399,6 +409,16 @@
   .field-label-sm { display: block; color: var(--text-muted); font-size: 10px; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
 
   .hint { display: block; font-size: 10px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+  /* Soul field */
+  .soul-label { display: flex; flex-direction: column; gap: 2px; }
+  .soul-hint { font-size: 10px; color: var(--text-muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .soul-textarea {
+    min-height: 90px;
+    border-color: rgba(168, 85, 247, 0.35) !important;
+    color: #c4b5fd !important;
+  }
+  .soul-textarea:focus { border-color: #a855f7 !important; }
 
   .divider { height: 1px; background: var(--border); margin: 4px 0 12px; }
 
